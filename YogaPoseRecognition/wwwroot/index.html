@@ -1,0 +1,1484 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="AI-сервіс розпізнавання поз йоги за фотографією">
+
+    <title>Yoga Vision AI</title>
+
+    <style>
+        :root {
+            --background: #070a13;
+            --surface: rgba(17, 21, 38, 0.78);
+            --surface-light: rgba(255, 255, 255, 0.055);
+            --border: rgba(255, 255, 255, 0.10);
+            --gold: #f2c66d;
+            --gold-light: #ffe3a3;
+            --violet: #a58cff;
+            --cyan: #55e6c1;
+            --danger: #ff8585;
+            --text: #f8f6f0;
+            --muted: #aaaabb;
+            --radius-large: 32px;
+            --radius-medium: 22px;
+            --radius-small: 14px;
+            --shadow: 0 32px 90px rgba(0, 0, 0, 0.48);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            background: radial-gradient( circle at 10% 10%, rgba(165, 140, 255, 0.18), transparent 30% ), radial-gradient( circle at 90% 15%, rgba(242, 198, 109, 0.16), transparent 28% ), radial-gradient( circle at 50% 100%, rgba(85, 230, 193, 0.10), transparent 35% ), var(--background);
+        }
+
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: -2;
+                pointer-events: none;
+                background-image: linear-gradient( rgba(255, 255, 255, 0.025) 1px, transparent 1px ), linear-gradient( 90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px );
+                background-size: 44px 44px;
+                mask-image: linear-gradient( to bottom, black, transparent 92% );
+            }
+
+            body::after {
+                content: "ॐ";
+                position: fixed;
+                right: -40px;
+                bottom: -110px;
+                z-index: -1;
+                color: rgba(242, 198, 109, 0.025);
+                font-family: Georgia, serif;
+                font-size: 520px;
+                line-height: 1;
+                pointer-events: none;
+            }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        .container {
+            width: min(1240px, calc(100% - 36px));
+            margin: 0 auto;
+        }
+
+        /* Header */
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            min-height: 88px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 13px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border: 1px solid rgba(242, 198, 109, 0.28);
+            border-radius: 17px;
+            color: var(--gold-light);
+            background: linear-gradient( 145deg, rgba(242, 198, 109, 0.14), rgba(165, 140, 255, 0.11) );
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+
+            .brand-logo svg {
+                width: 29px;
+                height: 29px;
+            }
+
+        .brand-title {
+            display: block;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .brand-subtitle {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .system-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 14px;
+            border: 1px solid rgba(85, 230, 193, 0.17);
+            border-radius: 999px;
+            color: #abf7e3;
+            font-size: 12px;
+            background: rgba(85, 230, 193, 0.07);
+            backdrop-filter: blur(15px);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 16px rgba(85, 230, 193, 0.9);
+        }
+
+        /* Hero */
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(430px, 0.86fr);
+            align-items: center;
+            gap: 72px;
+            min-height: calc(100vh - 88px);
+            padding: 50px 0 88px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 23px;
+            padding: 8px 13px;
+            border: 1px solid rgba(242, 198, 109, 0.22);
+            border-radius: 999px;
+            color: var(--gold-light);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            background: rgba(242, 198, 109, 0.07);
+        }
+
+            .eyebrow::before {
+                content: "✦";
+                color: var(--gold);
+            }
+
+        .hero-title {
+            max-width: 720px;
+            font-size: clamp(50px, 6.2vw, 88px);
+            line-height: 0.96;
+            letter-spacing: -0.058em;
+        }
+
+            .hero-title span {
+                display: block;
+                color: transparent;
+                background: linear-gradient( 100deg, var(--gold-light), var(--gold), #e9b9ff, var(--violet) );
+                background-clip: text;
+                -webkit-background-clip: text;
+            }
+
+        .hero-description {
+            max-width: 650px;
+            margin-top: 29px;
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.75;
+        }
+
+        .technology-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 11px;
+            margin-top: 31px;
+        }
+
+        .technology {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 13px;
+            color: #d7d6e0;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+            .technology svg {
+                width: 18px;
+                height: 18px;
+                color: var(--cyan);
+            }
+
+        /* Modern model meter */
+
+        .model-meter {
+            display: grid;
+            grid-template-columns: 152px 1fr;
+            align-items: center;
+            gap: 24px;
+            max-width: 610px;
+            margin-top: 38px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: linear-gradient( 135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018) );
+            backdrop-filter: blur(18px);
+        }
+
+        .meter-ring {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 134px;
+            height: 134px;
+            border-radius: 50%;
+            background: conic-gradient( var(--cyan) 0deg, var(--gold) 198deg, rgba(255, 255, 255, 0.08) 198deg, rgba(255, 255, 255, 0.08) 360deg );
+            box-shadow: 0 0 35px rgba(85, 230, 193, 0.12);
+        }
+
+            .meter-ring::before {
+                content: "";
+                position: absolute;
+                inset: 11px;
+                border-radius: 50%;
+                background: linear-gradient( 145deg, #111524, #090c16 );
+                box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.45);
+            }
+
+        .meter-value {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+            .meter-value strong {
+                display: block;
+                font-size: 30px;
+                line-height: 1;
+            }
+
+            .meter-value span {
+                display: block;
+                margin-top: 6px;
+                color: var(--muted);
+                font-size: 10px;
+                letter-spacing: 0.11em;
+                text-transform: uppercase;
+            }
+
+        .meter-content h3 {
+            font-size: 17px;
+        }
+
+        .meter-content p {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .meter-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .meter-detail {
+            padding: 11px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.065);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+            .meter-detail strong {
+                display: block;
+                font-size: 14px;
+            }
+
+            .meter-detail span {
+                display: block;
+                margin-top: 4px;
+                color: var(--muted);
+                font-size: 10px;
+            }
+
+        /* Recognition card */
+
+        .recognition-wrapper {
+            position: relative;
+        }
+
+            .recognition-wrapper::before {
+                content: "";
+                position: absolute;
+                inset: -20px;
+                z-index: -1;
+                border-radius: 44px;
+                background: linear-gradient( 135deg, rgba(242, 198, 109, 0.18), rgba(165, 140, 255, 0.15), rgba(85, 230, 193, 0.07) );
+                filter: blur(26px);
+            }
+
+        .recognition-card {
+            position: relative;
+            overflow: hidden;
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-large);
+            background: linear-gradient( 160deg, rgba(27, 31, 56, 0.94), rgba(13, 16, 30, 0.90) );
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(24px);
+        }
+
+            .recognition-card::after {
+                content: "ॐ";
+                position: absolute;
+                top: -55px;
+                right: -25px;
+                color: rgba(242, 198, 109, 0.045);
+                font-family: Georgia, serif;
+                font-size: 230px;
+                line-height: 1;
+                pointer-events: none;
+            }
+
+        .card-header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+            .card-header h2 {
+                font-size: 24px;
+                letter-spacing: -0.025em;
+            }
+
+            .card-header p {
+                max-width: 380px;
+                margin-top: 7px;
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.55;
+            }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 11px;
+            border: 1px solid rgba(85, 230, 193, 0.17);
+            border-radius: 999px;
+            color: #a5f6df;
+            font-size: 11px;
+            white-space: nowrap;
+            background: rgba(85, 230, 193, 0.07);
+        }
+
+            .ai-badge::before {
+                content: "";
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: var(--cyan);
+                box-shadow: 0 0 12px rgba(85, 230, 193, 0.9);
+            }
+
+        /* Upload */
+
+        .upload-area {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            min-height: 325px;
+            padding: 27px;
+            border: 1px dashed rgba(242, 198, 109, 0.36);
+            border-radius: var(--radius-medium);
+            text-align: center;
+            cursor: pointer;
+            background: radial-gradient( circle at center, rgba(165, 140, 255, 0.08), transparent 60% ), rgba(255, 255, 255, 0.018);
+            transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+        }
+
+            .upload-area:hover,
+            .upload-area.dragover {
+                transform: translateY(-2px);
+                border-color: rgba(242, 198, 109, 0.76);
+                background-color: rgba(242, 198, 109, 0.04);
+            }
+
+            .upload-area.has-image {
+                padding: 10px;
+                border-style: solid;
+            }
+
+        .upload-content {
+            max-width: 310px;
+        }
+
+        .upload-icon {
+            display: grid;
+            place-items: center;
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 18px;
+            border: 1px solid rgba(242, 198, 109, 0.25);
+            border-radius: 25px;
+            color: var(--gold-light);
+            background: linear-gradient( 145deg, rgba(242, 198, 109, 0.14), rgba(165, 140, 255, 0.12) );
+        }
+
+            .upload-icon svg {
+                width: 34px;
+                height: 34px;
+            }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .upload-description {
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .upload-types {
+            margin-top: 15px;
+            color: #797989;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        #imagePreview {
+            display: none;
+            width: 100%;
+            height: 305px;
+            border-radius: 16px;
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.22);
+        }
+
+        /* Buttons */
+
+        .actions {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 56px;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .predict-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 56px;
+            padding: 0 24px;
+            border-radius: var(--radius-small);
+            color: #17130c;
+            font-weight: 900;
+            background: linear-gradient( 110deg, var(--gold-light), var(--gold) );
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(242, 198, 109, 0.17);
+            transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+        }
+
+            .predict-button:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 20px 36px rgba(242, 198, 109, 0.24);
+            }
+
+            .predict-button:disabled {
+                cursor: not-allowed;
+                opacity: 0.43;
+            }
+
+            .predict-button svg {
+                width: 19px;
+                height: 19px;
+            }
+
+        .reset-button {
+            min-height: 56px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-small);
+            color: var(--muted);
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: color 180ms ease, background-color 180ms ease;
+        }
+
+            .reset-button:hover {
+                color: var(--text);
+                background: rgba(255, 255, 255, 0.075);
+            }
+
+        /* Result */
+
+        .result-panel {
+            position: relative;
+            z-index: 1;
+            display: none;
+            margin-top: 17px;
+            padding: 19px;
+            border: 1px solid rgba(85, 230, 193, 0.18);
+            border-radius: 19px;
+            background: linear-gradient( 135deg, rgba(85, 230, 193, 0.09), rgba(165, 140, 255, 0.055) );
+        }
+
+            .result-panel.visible {
+                display: block;
+                animation: fade-up 380ms ease;
+            }
+
+        .result-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .result-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.10em;
+            text-transform: uppercase;
+        }
+
+        .result-name {
+            margin-top: 6px;
+            font-size: 23px;
+            font-weight: 900;
+        }
+
+        .confidence {
+            color: var(--cyan);
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .confidence-track {
+            overflow: hidden;
+            height: 8px;
+            margin-top: 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .confidence-bar {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient( 90deg, var(--cyan), var(--gold-light) );
+            transition: width 900ms cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .result-note {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .error-message {
+            position: relative;
+            z-index: 1;
+            display: none;
+            margin-top: 14px;
+            padding: 13px 15px;
+            border: 1px solid rgba(255, 133, 133, 0.24);
+            border-radius: 14px;
+            color: #ffb3b3;
+            font-size: 13px;
+            line-height: 1.5;
+            background: rgba(255, 133, 133, 0.08);
+        }
+
+            .error-message.visible {
+                display: block;
+            }
+
+        .spinner {
+            display: none;
+            width: 19px;
+            height: 19px;
+            border: 2px solid rgba(23, 19, 12, 0.30);
+            border-top-color: #17130c;
+            border-radius: 50%;
+            animation: spin 700ms linear infinite;
+        }
+
+        .predict-button.loading .spinner {
+            display: inline-block;
+        }
+
+        .predict-button.loading .button-icon {
+            display: none;
+        }
+
+        /* Footer */
+
+        footer {
+            padding: 0 0 34px;
+            color: #747383;
+            text-align: center;
+            font-size: 12px;
+        }
+
+            footer strong {
+                color: #aaa8b5;
+            }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1030px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 58px;
+                padding-top: 55px;
+            }
+
+            .hero-content {
+                text-align: center;
+            }
+
+            .hero-description,
+            .model-meter {
+                margin-right: auto;
+                margin-left: auto;
+            }
+
+            .technology-list {
+                justify-content: center;
+            }
+
+            .recognition-wrapper {
+                width: min(620px, 100%);
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                width: min(100% - 20px, 1240px);
+            }
+
+            .header {
+                min-height: 76px;
+            }
+
+            .brand-subtitle,
+            .system-status span {
+                display: none;
+            }
+
+            .hero {
+                padding: 38px 0 65px;
+            }
+
+            .hero-title {
+                font-size: clamp(43px, 15vw, 66px);
+            }
+
+            .hero-description {
+                font-size: 16px;
+            }
+
+            .model-meter {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .meter-ring {
+                margin: 0 auto;
+            }
+
+            .meter-details {
+                grid-template-columns: 1fr;
+            }
+
+            .recognition-card {
+                padding: 18px;
+                border-radius: 25px;
+            }
+
+            .card-header {
+                display: block;
+            }
+
+            .ai-badge {
+                margin-top: 14px;
+            }
+
+            .upload-area {
+                min-height: 275px;
+            }
+
+            #imagePreview {
+                height: 260px;
+            }
+        }
+        .alternative-results {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .alternative-title {
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .predictions-list {
+            display: grid;
+            gap: 11px;
+        }
+
+        .prediction-item {
+            display: grid;
+            grid-template-columns: minmax(110px, 1fr) 2fr 48px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .prediction-name {
+            overflow: hidden;
+            color: #dddce5;
+            font-size: 13px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .prediction-track {
+            overflow: hidden;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .prediction-bar {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient( 90deg, var(--violet), var(--gold) );
+            transition: width 700ms ease;
+        }
+
+        .prediction-percent {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        @media (max-width: 500px) {
+            .prediction-item {
+                grid-template-columns: 100px 1fr 42px;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header class="header">
+            <a class="brand" href="/">
+                <span class="brand-logo">
+                    <svg viewBox="0 0 64 64"
+                         fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+
+                        <path d="M32 49C22 43 17 34 19 24C27 25 34 30 36 39"
+                              stroke="currentColor"
+                              stroke-width="3"
+                              stroke-linecap="round" />
+
+                        <path d="M32 49C42 43 47 34 45 24C37 25 30 30 28 39"
+                              stroke="currentColor"
+                              stroke-width="3"
+                              stroke-linecap="round" />
+
+                        <path d="M32 45C25 37 25 25 32 16C39 25 39 37 32 45Z"
+                              stroke="currentColor"
+                              stroke-width="3"
+                              stroke-linejoin="round" />
+
+                        <path d="M15 46C21 48 26 51 32 55C38 51 43 48 49 46"
+                              stroke="currentColor"
+                              stroke-width="3"
+                              stroke-linecap="round" />
+                    </svg>
+                </span>
+
+                <span>
+                    <strong class="brand-title">
+                        Yoga Vision AI
+                    </strong>
+
+                    <span class="brand-subtitle">
+                        Machine Learning Experience
+                    </span>
+                </span>
+            </a>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span>ML-модель активна</span>
+            </div>
+        </header>
+
+        <main class="hero">
+
+            <section class="hero-content">
+                <div class="eyebrow">
+                    Інтелект у гармонії з рухом
+                </div>
+
+                <h1 class="hero-title">
+                    Розпізнай свою
+                    <span>позу йоги</span>
+                </h1>
+
+                <p class="hero-description">
+                    Завантаж фотографію, а модель машинного навчання
+                    проаналізує положення тіла, визначить назву асани
+                    та покаже рівень упевненості прогнозу.
+                </p>
+
+                <div class="technology-list">
+                    <div class="technology">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <circle cx="12"
+                                    cy="12"
+                                    r="8" />
+                            <path d="M12 4v16M4 12h16" />
+                        </svg>
+
+                        ML.NET
+                    </div>
+
+                    <div class="technology">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <rect x="3"
+                                  y="4"
+                                  width="18"
+                                  height="16"
+                                  rx="2" />
+                            <path d="M4 16l5-5 4 4 3-3 4 4" />
+                        </svg>
+
+                        Image Classification
+                    </div>
+
+                    <div class="technology">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <path d="M12 2l3 6 7 .9-5 4.8 1.3 6.8L12 17.3 5.7 20.5 7 13.7 2 8.9 9 8z" />
+                        </svg>
+
+                        ResNet AI
+                    </div>
+                </div>
+
+                <section class="model-meter">
+                    <div class="meter-ring">
+                        <div class="meter-value">
+                            <strong>55%</strong>
+                            <span>точність</span>
+                        </div>
+                    </div>
+
+                    <div class="meter-content">
+                        <h3>Стан навченої моделі</h3>
+
+                        <p>
+                            Модель готова до локального розпізнавання
+                            фотографій та повернення ймовірності прогнозу.
+                        </p>
+
+                        <div class="meter-details">
+                            <div class="meter-detail">
+                                <strong>107</strong>
+                                <span>класів асан</span>
+                            </div>
+
+                            <div class="meter-detail">
+                                <strong>ResNet</strong>
+                                <span>архітектура</span>
+                            </div>
+
+                            <div class="meter-detail">
+                                <strong>Local</strong>
+                                <span>середовище</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="recognition-wrapper">
+                <div class="recognition-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h2>AI-аналіз фотографії</h2>
+
+                            <p>
+                                Завантаж фотографію людини, де добре видно
+                                положення тіла та основні лінії пози.
+                            </p>
+                        </div>
+
+                        <div class="ai-badge">
+                            AI Online
+                        </div>
+                    </div>
+
+                    <label class="upload-area"
+                           id="uploadArea"
+                           for="imageInput">
+
+                        <div class="upload-content"
+                             id="uploadContent">
+
+                            <div class="upload-icon">
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8">
+
+                                    <path d="M12 16V4" />
+                                    <path d="M7 9l5-5 5 5" />
+                                    <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+                                </svg>
+                            </div>
+
+                            <div class="upload-title">
+                                Завантаж фотографію
+                            </div>
+
+                            <div class="upload-description">
+                                Натисни на область або перетягни
+                                зображення сюди
+                            </div>
+
+                            <div class="upload-types">
+                                JPG · JPEG · PNG · до 10 МБ
+                            </div>
+                        </div>
+
+                        <img id="imagePreview"
+                             alt="Попередній перегляд фотографії">
+                    </label>
+
+                    <input id="imageInput"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+                    <div class="actions">
+                        <button class="predict-button"
+                                id="predictButton"
+                                type="button"
+                                disabled>
+
+                            <svg class="button-icon"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2">
+
+                                <path d="M12 3v3" />
+                                <path d="M12 18v3" />
+                                <path d="M3 12h3" />
+                                <path d="M18 12h3" />
+                                <path d="M5.6 5.6l2.1 2.1" />
+                                <path d="M16.3 16.3l2.1 2.1" />
+                                <path d="M18.4 5.6l-2.1 2.1" />
+                                <path d="M7.7 16.3l-2.1 2.1" />
+                                <circle cx="12"
+                                        cy="12"
+                                        r="3" />
+                            </svg>
+
+                            <span class="spinner"></span>
+
+                            <span id="buttonText">
+                                Розпізнати позу
+                            </span>
+                        </button>
+
+                        <button class="reset-button"
+                                id="resetButton"
+                                type="button"
+                                title="Очистити">
+                            ×
+                        </button>
+                    </div>
+
+                    <div class="error-message"
+                         id="errorMessage">
+                    </div>
+
+                    <div class="result-panel"
+                         id="resultPanel">
+
+                        <div class="result-row">
+                            <div>
+                                <div class="result-label">
+                                    Результат розпізнавання
+                                </div>
+
+                                <div class="result-name"
+                                     id="resultName">
+                                </div>
+                            </div>
+
+                            <div class="confidence"
+                                 id="confidenceValue">
+                            </div>
+                        </div>
+
+                        <div class="confidence-track">
+                            <div class="confidence-bar"
+                                 id="confidenceBar">
+                            </div>
+                        </div>
+
+                        <div class="alternative-results">
+                            <div class="alternative-title">
+                                Інші можливі варіанти
+                            </div>
+
+                            <div id="predictionsList"
+                                 class="predictions-list">
+                            </div>
+                        </div>
+
+                        <p class="result-note">
+                            Результат залежить від освітлення,
+                            ракурсу та якості фотографії.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <strong>Yoga Vision AI</strong>
+            · ASP.NET Core · ML.NET · ResNet
+        </footer>
+    </div>
+
+    <script>
+        const imageInput =
+            document.getElementById("imageInput");
+
+        const uploadArea =
+            document.getElementById("uploadArea");
+
+        const uploadContent =
+            document.getElementById("uploadContent");
+
+        const imagePreview =
+            document.getElementById("imagePreview");
+
+        const predictButton =
+            document.getElementById("predictButton");
+
+        const resetButton =
+            document.getElementById("resetButton");
+
+        const buttonText =
+            document.getElementById("buttonText");
+
+        const resultPanel =
+            document.getElementById("resultPanel");
+
+        const resultName =
+            document.getElementById("resultName");
+
+        const confidenceValue =
+            document.getElementById("confidenceValue");
+
+        const confidenceBar =
+            document.getElementById("confidenceBar");
+
+        const predictionsList =
+            document.getElementById("predictionsList");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+        const maxFileSize = 10 * 1024 * 1024;
+
+        imageInput.addEventListener(
+            "change",
+            function () {
+                const file = imageInput.files[0];
+
+                if (file) {
+                    processFile(file);
+                }
+            }
+        );
+
+        uploadArea.addEventListener(
+            "dragover",
+            function (event) {
+                event.preventDefault();
+                uploadArea.classList.add("dragover");
+            }
+        );
+
+        uploadArea.addEventListener(
+            "dragleave",
+            function () {
+                uploadArea.classList.remove("dragover");
+            }
+        );
+
+        uploadArea.addEventListener(
+            "drop",
+            function (event) {
+                event.preventDefault();
+
+                uploadArea.classList.remove("dragover");
+
+                const file = event.dataTransfer.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+                const dataTransfer = new DataTransfer();
+
+                dataTransfer.items.add(file);
+                imageInput.files = dataTransfer.files;
+
+                processFile(file);
+            }
+        );
+
+        function processFile(file) {
+            clearError();
+            hideResult();
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                showError(
+                    "Підтримуються лише файли JPG, JPEG або PNG."
+                );
+
+                resetImage();
+                return;
+            }
+
+            if (file.size > maxFileSize) {
+                showError(
+                    "Максимальний розмір фотографії — 10 МБ."
+                );
+
+                resetImage();
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                imagePreview.src = event.target.result;
+                imagePreview.style.display = "block";
+
+                uploadContent.style.display = "none";
+                uploadArea.classList.add("has-image");
+
+                predictButton.disabled = false;
+            };
+
+            reader.onerror = function () {
+                showError(
+                    "Не вдалося прочитати вибраний файл."
+                );
+
+                resetImage();
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        predictButton.addEventListener(
+            "click",
+            async function () {
+                const file = imageInput.files[0];
+
+                if (!file) {
+                    showError(
+                        "Спочатку вибери фотографію."
+                    );
+
+                    return;
+                }
+
+                setLoading(true);
+                clearError();
+                hideResult();
+
+                try {
+                    const formData = new FormData();
+
+                    formData.append("image", file);
+
+                    const response = await fetch(
+                        "/api/prediction",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.error ||
+                            data.message ||
+                            "Помилка розпізнавання"
+                        );
+                    }
+
+                    showResult(
+                        data.predictedLabel,
+                        data.confidence,
+                        data.predictions
+                    );
+                }
+                catch (error) {
+                    console.error(error);
+
+                    showError(
+                        error.message ||
+                        "Не вдалося виконати розпізнавання."
+                    );
+                }
+                finally {
+                    setLoading(false);
+                }
+            }
+        );
+
+        resetButton.addEventListener(
+            "click",
+            function () {
+                imageInput.value = "";
+
+                resetImage();
+                hideResult();
+                clearError();
+            }
+        );
+
+        function showResult(
+            label,
+            confidence,
+            predictions = []
+        ) {
+            const safeConfidence =
+                Number.isFinite(confidence)
+                    ? confidence
+                    : 0;
+
+            const percentage =
+                Math.round(safeConfidence * 100);
+
+            resultName.textContent =
+                formatLabel(label);
+
+            confidenceValue.textContent =
+                percentage + "%";
+
+            resultPanel.classList.add("visible");
+
+            requestAnimationFrame(function () {
+                confidenceBar.style.width =
+                    percentage + "%";
+            });
+
+            renderPredictions(predictions);
+        }
+
+        function renderPredictions(predictions) {
+            predictionsList.innerHTML = "";
+
+            if (!Array.isArray(predictions)) {
+                return;
+            }
+
+            predictions
+                .slice(1, 5)
+                .forEach(function (prediction) {
+                    const percentage = Math.round(
+                        prediction.confidence * 100
+                    );
+
+                    const item =
+                        document.createElement("div");
+
+                    item.className = "prediction-item";
+
+                    item.innerHTML = `
+                <div class="prediction-name">
+                    ${formatLabel(prediction.label)}
+                </div>
+
+                <div class="prediction-track">
+                    <div class="prediction-bar"B
+                         style="width: ${percentage}%">
+                    </div>
+                </div>
+
+                <div class="prediction-percent">
+                    ${percentage}%
+                </div>
+            `;
+
+                    predictionsList.appendChild(item);
+                });
+        }
+
+        function formatLabel(label) {
+            if (!label) {
+                return "Невідома поза";
+            }
+
+            return label
+                .replaceAll("_", " ")
+                .replace(
+                    /\b\w/g,
+                    function (letter) {
+                        return letter.toUpperCase();
+                    }
+                );
+        }
+
+        function hideResult() {
+            resultPanel.classList.remove("visible");
+            confidenceBar.style.width = "0";
+        }
+
+        function resetImage() {
+            imagePreview.src = "";
+            imagePreview.style.display = "none";
+
+            uploadContent.style.display = "block";
+            uploadArea.classList.remove("has-image");
+
+            predictButton.disabled = true;
+        }
+
+        function setLoading(isLoading) {
+            predictButton.disabled = isLoading;
+
+            predictButton.classList.toggle(
+                "loading",
+                isLoading
+            );
+
+            buttonText.textContent =
+                isLoading
+                    ? "Модель аналізує..."
+                    : "Розпізнати позу";
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add("visible");
+        }
+
+        function clearError() {
+            errorMessage.textContent = "";
+            errorMessage.classList.remove("visible");
+        }
+    </script>
+</body>
+</html>

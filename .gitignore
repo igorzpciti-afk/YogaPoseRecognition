@@ -1,0 +1,30 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build folders
+[Bb]in/
+[Oo]bj/
+
+# Publish profiles and Azure credentials
+*.PublishSettings
+*.publishsettings
+*.pubxml
+*.pubxml.user
+**/Properties/PublishProfiles/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Windows files
+Thumbs.db
+Desktop.ini
+
+# Azure service dependency files
+**/Properties/ServiceDependencies/
+**/Properties/serviceDependencies*.json
